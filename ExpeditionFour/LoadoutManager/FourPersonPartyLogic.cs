@@ -20,6 +20,32 @@ namespace FourPersonExpeditions
         // --- Expedition Setup State ---
         public List<int> SelectedMemberIndices = new List<int>();
         public List<int> HighlightedIndices = new List<int>();
+        private System.Func<IList<FamilyMember>, bool> canConfirm;
+        private readonly List<FamilyMember> selectedParty = new List<FamilyMember>(4);
+
+        public void BindPartyRules()
+        {
+            var type = AccessTools.TypeByName("Lifespan.ChildCapabilityPatches");
+            var method = type?.GetMethod("CanConfirmExpedition", new[] { typeof(IList<FamilyMember>) });
+            canConfirm = method == null ? null : (System.Func<IList<FamilyMember>, bool>)
+                System.Delegate.CreateDelegate(typeof(System.Func<IList<FamilyMember>, bool>), method);
+        }
+
+        public bool CanDepart(IList<FamilyMember> eligible)
+        {
+            selectedParty.Clear();
+            if (eligible == null || SelectedMemberIndices.Count == 0 || SelectedMemberIndices[0] < 0) return false;
+            foreach (int index in SelectedMemberIndices)
+            {
+                if (index == -1) continue;
+                if (index < 0 || index >= eligible.Count) return false;
+                var member = eligible[index];
+                if (member == null || member.GetWalkSpeed() <= 0f) return false;
+                selectedParty.Add(member);
+            }
+            return canConfirm == null || canConfirm(selectedParty);
+        }
+
         public int ActiveSelectionSlot = 0;
         public int ActiveLoadoutIndex = -1;
         public bool isInitialized = false;
@@ -48,6 +74,7 @@ namespace FourPersonExpeditions
         /// </summary>
         public void ResetState()
         {
+            selectedParty.Clear();
             ActiveSelectionSlot = 0;
             ActiveLoadoutIndex = -1;
             mapScreenPage = 0; 

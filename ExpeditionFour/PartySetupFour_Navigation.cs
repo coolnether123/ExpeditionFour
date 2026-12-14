@@ -95,7 +95,10 @@ namespace FourPersonExpeditions
                 
                 // Return the index if it is valid and selectable.
                 if (idx == -1)
+                {
+                    if (logic.ActiveSelectionSlot == 0) continue;
                     return idx;
+                }
 
                 if (logic.IsIndexSelected(idx))
                     continue;
@@ -103,7 +106,7 @@ namespace FourPersonExpeditions
                 if (elig != null && idx >= 0 && idx < elig.Count)
                 {
                     var person = elig[idx];
-                    if (FpeRuntimeGuards.IsFoodPoisoned(person))
+                    if (person == null || FpeRuntimeGuards.IsFoodPoisoned(person))
                         continue;
                 }
 

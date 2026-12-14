@@ -30,6 +30,8 @@ public static class ExpeditionMainPanelNew_OnSelect_Patch
             return false;
         }
         
+        if (activeSlot == 0 && index == -1) return false;
+
         // Temporarily store selection for validation
         var oldSelections = new List<int>(logic.SelectedMemberIndices);
         logic.SelectedMemberIndices[activeSlot] = index;
@@ -292,49 +294,10 @@ public static class ExpeditionMainPanelNew_Update_Patch
         var logic = __instance.GetComponent<FourPersonPartyLogic>();
         if (logic == null) return;
 
-        var elig = __instance.eligiblePeople;
-
-        // 1. Check if at least one valid person is selected
-        bool anyoneSelected = false;
-        foreach (int idx in logic.SelectedMemberIndices)
-        {
-            if (idx >= 0 && elig != null && idx < elig.Count)
-            {
-                anyoneSelected = true;
-                break;
-            }
-        }
-
-        // 2. Check route
         var route = __instance.route;
-        bool hasRoute = route != null && route.Count > 0;
-
-        // 3. Check Resources
-        bool enoughResources = ExpeditionFourPatches.HasSufficientLaunchResources(__instance);
-
-        bool allSelectedCanMove = true;
-        if (anyoneSelected)
-        {
-            if (elig == null)
-            {
-                allSelectedCanMove = false;
-            }
-            else
-            {
-                foreach (int idx in logic.SelectedMemberIndices)
-                {
-                    if (idx < 0 || idx >= elig.Count) continue;
-                    var member = elig[idx];
-                    if (member != null && member.GetWalkSpeed() <= 0f)
-                    {
-                        allSelectedCanMove = false;
-                        break;
-                    }
-                }
-            }
-        }
-
-        bool isReady = anyoneSelected && hasRoute && enoughResources && allSelectedCanMove;
+        bool isReady = route != null && route.Count > 0
+            && ExpeditionFourPatches.HasSufficientLaunchResources(__instance)
+            && logic.CanDepart(__instance.eligiblePeople);
 
         // Override the vanilla field
         Safe.SetField(__instance, "m_isReadyToGo", isReady);

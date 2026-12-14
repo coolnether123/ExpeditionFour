@@ -94,6 +94,7 @@ namespace FourPersonExpeditions
             }
 
             logic.ResetState();
+            logic.BindPartyRules();
             var elig = __instance.eligiblePeople;
             logic.HighlightedIndices[0] = (elig != null && elig.Count > 0)
                 ? PartySetupNavigationUtil.FindNextAvailableIndex(-1, elig.Count, logic, 1, elig)

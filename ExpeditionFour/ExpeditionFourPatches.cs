@@ -309,6 +309,12 @@ namespace FourPersonExpeditions
                     return true;
                 }
 
+                if (!logic.CanDepart(panel.eligiblePeople))
+                {
+                    __result = false;
+                    return false;
+                }
+
                 // Vanilla code still reads these two indices after the extended selector closes.
                 Safe.SetField(panel, "m_currentPerson1Index", logic.SelectedMemberIndices.Count > 0 ? logic.SelectedMemberIndices[0] : -1);
                 Safe.SetField(panel, "m_currentPerson2Index", logic.SelectedMemberIndices.Count > 1 ? logic.SelectedMemberIndices[1] : -1);
@@ -401,6 +407,11 @@ namespace FourPersonExpeditions
                     
                     if (isSelected && (Object)pm.person != (Object)null)
                     {
+                        if (pm.person != eligible[logic.SelectedMemberIndices[i]])
+                        {
+                            __result = false;
+                            return false;
+                        }
                         selectedMembers.Add(pm.person);
                     }
                 }
@@ -410,20 +421,6 @@ namespace FourPersonExpeditions
                     FPELog.Warn($"FinaliseExpedition: Selected/member mismatch. expected={selectedCount}, actual={selectedMembers.Count}. " + DescribeExpeditionState(panel, logic));
                     __result = false;
                     return false;
-                }
-
-                for (int i = 0; i < selectedMembers.Count; i++)
-                {
-                    var member = selectedMembers[i];
-                    if ((Object)member == (Object)null) continue;
-
-                    float walkSpeed = member.GetWalkSpeed();
-                    if (walkSpeed <= 0f)
-                    {
-                        FPELog.Warn($"FinaliseExpedition: Blocking launch because {member.firstName} has zero walk speed. " + DescribeExpeditionState(panel, logic));
-                        __result = false;
-                        return false;
-                    }
                 }
 
                 // Process ALL party members only after validation has passed.
