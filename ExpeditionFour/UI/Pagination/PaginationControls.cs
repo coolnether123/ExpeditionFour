@@ -239,7 +239,7 @@ namespace FourPersonExpeditions.UI.Pagination
                 return;
             }
 
-            ShelteredAPI.ShelteredMenu.RegisterAction(target,
+            ShelteredAPI.UI.ShelteredMenu.RegisterAction(target,
                 target.name.Contains("Left") ? "Previous expedition page" : "Next expedition page", onClick);
             if (clickBinding == PaginationClickBinding.UIEventListener)
             {
