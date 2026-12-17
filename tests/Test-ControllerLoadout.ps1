@@ -90,3 +90,8 @@ foreach ($contract in @('loadout.InitializeLoadout(pm, isFirst)',
     $passed++
 }
 Write-Output "PASS: $passed checks, 0 failed. Real framework enum writes and synthetic vanilla Select dispatch; production member navigation loops and source contracts. Unity input and item operations require live checks."
+
+$controls = Get-Content (Join-Path $PSScriptRoot '../ExpeditionFour/UI/Pagination/PaginationControls.cs') -Raw
+if ($controls -notmatch 'ShelteredMenu\.RegisterAction\(target,\s*target\.name\.Contains\("Left"\) \? "Previous expedition page" : "Next expedition page", onClick\)') {
+    throw 'The pad must invoke the same previous and next actions as the two arrow buttons.'
+}
